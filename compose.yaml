@@ -35,3 +35,9 @@ volumes:
   mariadb-data:
   corpus_data:
 
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.210.48.0/20
+
