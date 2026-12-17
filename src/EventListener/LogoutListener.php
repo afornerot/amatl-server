@@ -2,30 +2,29 @@
 
 namespace App\EventListener;
 
+use App\Security\CasService;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-final readonly class LogoutListener
+final class LogoutListener
 {
-    public function __construct(private ParameterBagInterface $parameterBag)
-    {
+    public function __construct(
+        private ParameterBagInterface $parameterBag,
+        private CasService $casService,
+        private RequestStack $requestStack,
+    ) {
     }
 
     #[AsEventListener(event: LogoutEvent::class)]
     public function onLogoutEvent(LogoutEvent $event): void
     {
         if ('CAS' == $this->parameterBag->get('modeAuth')) {
-            $request = $event->getRequest();
-            $host = $request->headers->get('X-Forwarded-Host') ?? $request->getHost().($request->getPort() ? ':'.$request->getPort() : '');
-            $scheme = $request->headers->get('X-Forwarded-Proto') ?? $request->getScheme();
-            $url = $scheme.'://'.$host;
-            \phpCAS::client(CAS_VERSION_2_0, $this->parameterBag->get('casHost'), (int) $this->parameterBag->get('casPort'), $this->parameterBag->get('casPath'), $url, false);
-            \phpCAS::setNoCasServerValidation();
-            
-            $url.=$request->getBaseUrl();
-            \phpCAS::logoutWithRedirectService($url);
-
+            $request = $this->requestStack->getCurrentRequest();
+            if ($request) {
+                $this->casService->logout($request);
+            }
         }
     }
 }

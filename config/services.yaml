@@ -8,10 +8,21 @@ parameters:
   casHost: "%env(resolve:CAS_HOST)%"
   casPort: "%env(resolve:CAS_PORT)%"
   casPath: "%env(resolve:CAS_PATH)%"
+  # URL interne de l'IdP, pour la validation serveur-a-serveur du ticket.
+  # Vide = utiliser casHost/casPort (comportement historique).
+  casInternalUrl: "%env(resolve:CAS_INTERNAL_URL)%"
   casUsername: "%env(resolve:CAS_USERNAME)%"
   casMail: "%env(resolve:CAS_MAIL)%"
   casLastname: "%env(resolve:CAS_LASTNAME)%"
   casFirstname: "%env(resolve:CAS_FIRSTNAME)%"
+  oidcIssuer: "%env(resolve:OIDC_ISSUER)%"
+  oidcClientId: "%env(resolve:OIDC_CLIENTID)%"
+  oidcClientSecret: "%env(resolve:OIDC_CLIENTSECRET)%"
+  oidcRedirectUri: "%env(resolve:OIDC_REDIRECTURI)%"
+  oidcMailAttribute: "%env(resolve:OIDC_MAILATTRIBUTE)%"
+  oidcUsernameAttribute: "%env(resolve:OIDC_USERNAMEATTRIBUTE)%"
+  oidcLastnameAttribute: "%env(resolve:OIDC_LASTNAMEATTRIBUTE)%"
+  oidcFirstnameAttribute: "%env(resolve:OIDC_FIRSTNAMEATTRIBUTE)%"
   corpusActivate: "%env(resolve:CORPUS_ACTIVATE)%"
   corpusInstance: "%env(resolve:CORPUS_INSTANCE)%"
   corpusUrl: "%env(resolve:CORPUS_URL)%"
@@ -30,7 +41,3 @@ services:
       - "../src/DependencyInjection/"
       - "../src/Entity/"
       - "../src/Kernel.php"
-
-  App\Security\DynamicAuthenticator:
-    arguments:
-      $modeAuth: '%env(MODE_AUTH)%'

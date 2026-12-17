@@ -29,6 +29,22 @@ class UserType extends AbstractType
 
         ->add('username', TextType::class, [
             'label' => 'Login',
+            'disabled' => 'SQL' !== $options['modeAuth'],
+            'attr' => 'SQL' !== $options['modeAuth'] ? ['style' => 'background: #e9ecef;'] : [],
+        ])
+
+        ->add('lastname', TextType::class, [
+            'label' => 'Nom',
+            'required' => false,
+            'disabled' => 'SQL' !== $options['modeAuth'],
+            'attr' => 'SQL' !== $options['modeAuth'] ? ['style' => 'background: #e9ecef;'] : [],
+        ])
+
+        ->add('firstname', TextType::class, [
+            'label' => 'Prénom',
+            'required' => false,
+            'disabled' => 'SQL' !== $options['modeAuth'],
+            'attr' => 'SQL' !== $options['modeAuth'] ? ['style' => 'background: #e9ecef;'] : [],
         ])
 
         ->add('avatar', HiddenType::class)

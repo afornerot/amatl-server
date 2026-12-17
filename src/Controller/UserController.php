@@ -42,8 +42,11 @@ class UserController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $form->getData();
             $password = $user->getPassword();
-            if ('CAS' === $this->getParameter('modeAuth')) {
-                $password = Uuid::uuid4();
+            if ('SQL' !== $this->getParameter('modeAuth')) {
+                $password = Uuid::uuid4()->toString();
+            }
+            if (null === $password) {
+                throw new \DomainException('Password is required on user creation.');
             }
 
             $hashedPassword = $passwordHasher->hashPassword(
@@ -82,7 +85,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $form->getData();
-            if ($user->getPassword()) {
+            if ($form->has('password') && $user->getPassword()) {
                 $hashedPassword = $passwordHasher->hashPassword(
                     $user,
                     $user->getPassword()
@@ -139,7 +142,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $form->getData();
-            if ($user->getPassword()) {
+            if ($form->has('password') && $user->getPassword()) {
                 $hashedPassword = $passwordHasher->hashPassword(
                     $user,
                     $user->getPassword()
